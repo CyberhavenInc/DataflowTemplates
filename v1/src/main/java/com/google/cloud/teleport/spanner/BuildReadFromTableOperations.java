@@ -135,8 +135,9 @@ class BuildReadFromTableOperations
               + "t.`"
               + col.name()
               + "`"
-              + ") END AS "
-              + col.name();
+              + ") END AS `"
+              + col.name()
+              + "`";
         }
         if (col.typeString().equals("ARRAY<NUMERIC>")) {
           return "CASE WHEN "
@@ -148,8 +149,9 @@ class BuildReadFromTableOperations
               + "t.`"
               + col.name()
               + "`"
-              + ") AS num), []) END AS "
-              + col.name();
+              + ") AS num), []) END AS `"
+              + col.name()
+              + "`";
         }
         if (col.typeString().equals("ARRAY<JSON>")) {
           return "CASE WHEN "
@@ -161,17 +163,18 @@ class BuildReadFromTableOperations
               + "t.`"
               + col.name()
               + "`"
-              + ") AS element), []) END AS "
-              + col.name();
+              + ") AS element), []) END AS `"
+              + col.name()
+              + "`";
         }
         // TODO(b/394493438): Remove casting once google-cloud-spanner supports UUID type
         if (col.typeString().equals("UUID")) {
-          return String.format("CAST(t.`%s` AS STRING) AS %s", col.name(), col.name());
+          return String.format("CAST(t.`%s` AS STRING) AS `%s`", col.name(), col.name());
         }
         if (col.typeString().equals("ARRAY<UUID>")) {
           return String.format(
               "CASE WHEN t.`%s` IS NULL THEN NULL ELSE "
-                  + "ARRAY(SELECT CAST(e AS STRING) FROM UNNEST(%s) AS e) END AS %s",
+                  + "ARRAY(SELECT CAST(e AS STRING) FROM UNNEST(t.`%s`) AS e) END AS `%s`",
               col.name(), col.name(), col.name());
         }
         return "t.`" + col.name() + "`";

@@ -45,7 +45,7 @@ public class BuildReadFromTableOperationsTest {
         buildReadFromTableOperations.createColumnExpression(ddl.table("table").column("colName")));
     assertEquals(
         "CASE WHEN t.`colName1` IS NULL THEN NULL ELSE IFNULL((SELECT ARRAY_AGG(CASE WHEN num IS NULL THEN NULL ELSE "
-            + "CAST(num AS STRING) END) FROM UNNEST(t.`colName1`) AS num), []) END AS colName1",
+            + "CAST(num AS STRING) END) FROM UNNEST(t.`colName1`) AS num), []) END AS `colName1`",
         buildReadFromTableOperations.createColumnExpression(ddl.table("table").column("colName1")));
   }
 
@@ -65,11 +65,11 @@ public class BuildReadFromTableOperationsTest {
             .endTable()
             .build();
     assertEquals(
-        "CASE WHEN t.`colName` IS NULL THEN NULL ELSE TO_JSON_STRING(t.`colName`) END AS colName",
+        "CASE WHEN t.`colName` IS NULL THEN NULL ELSE TO_JSON_STRING(t.`colName`) END AS `colName`",
         buildReadFromTableOperations.createColumnExpression(ddl.table("table").column("colName")));
     assertEquals(
         "CASE WHEN t.`colName1` IS NULL THEN NULL ELSE IFNULL((SELECT ARRAY_AGG(CASE WHEN element IS NULL THEN NULL "
-            + "ELSE TO_JSON_STRING(element) END) FROM UNNEST(t.`colName1`) AS element), []) END AS colName1",
+            + "ELSE TO_JSON_STRING(element) END) FROM UNNEST(t.`colName1`) AS element), []) END AS `colName1`",
         buildReadFromTableOperations.createColumnExpression(ddl.table("table").column("colName1")));
   }
 
@@ -137,7 +137,7 @@ public class BuildReadFromTableOperationsTest {
             .endTable()
             .build();
     assertEquals(
-        "CAST(t.`colName` AS STRING) AS colName",
+        "CAST(t.`colName` AS STRING) AS `colName`",
         buildReadFromTableOperations.createColumnExpression(ddl.table("table").column("colName")));
   }
 
@@ -154,7 +154,7 @@ public class BuildReadFromTableOperationsTest {
             .endTable()
             .build();
     assertEquals(
-        "CASE WHEN t.`colName` IS NULL THEN NULL ELSE ARRAY(SELECT CAST(e AS STRING) FROM UNNEST(colName) AS e) END AS colName",
+        "CASE WHEN t.`colName` IS NULL THEN NULL ELSE ARRAY(SELECT CAST(e AS STRING) FROM UNNEST(t.`colName`) AS e) END AS `colName`",
         buildReadFromTableOperations.createColumnExpression(ddl.table("table").column("colName")));
   }
 
