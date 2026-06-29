@@ -602,7 +602,7 @@ public class InformationSchemaScanner {
         // Tokenlist columns do not have ordering.
         if (spannerType != null
             && (spannerType.equals(tokenlistType)
-                || spannerType.startsWith("ARRAY")
+                || (spannerType.startsWith("ARRAY") && !"SEARCH".equals(indexType))
                 || spannerType.contains("vector length"))) {
           indexColumnsBuilder.none();
         } else if (ordering == null) {

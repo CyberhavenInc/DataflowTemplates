@@ -1037,9 +1037,10 @@ public class InformationSchemaScannerIT {
                 + "  `Body`                                  STRING(MAX),"
                 + "  `Body_Tokens`                           TOKENLIST AS (TOKENIZE_FULLTEXT(`Body`)) HIDDEN,"
                 + "  `Data`                                  STRING(MAX),"
+                + "  `Tags`                                  ARRAY<STRING(MAX)>,"
                 + " ) PRIMARY KEY (`UserId` ASC, `MessageId` ASC), INTERLEAVE IN PARENT `t_searchIndexes_Users`",
             " CREATE SEARCH INDEX `i_searchIndexes_SearchIndex` ON `t_searchIndexes_Messages`(`Subject_Tokens` , `Body_Tokens` )"
-                + " STORING (`Data`)"
+                + " STORING (`Data`, `Tags`)"
                 + " PARTITION BY `UserId`,"
                 + " INTERLEAVE IN `t_searchIndexes_Users`"
                 + " OPTIONS (sort_order_sharding=TRUE)");
@@ -1053,7 +1054,7 @@ public class InformationSchemaScannerIT {
           assertThat(
               messagesTable.indexes().get(0),
               equalTo(
-                  "CREATE SEARCH INDEX `i_searchIndexes_SearchIndex` ON `t_searchIndexes_Messages`(`Subject_Tokens` , `Body_Tokens` ) STORING (`Data`) PARTITION BY `UserId`, INTERLEAVE IN `t_searchIndexes_Users` OPTIONS (sort_order_sharding=TRUE)"));
+                  "CREATE SEARCH INDEX `i_searchIndexes_SearchIndex` ON `t_searchIndexes_Messages`(`Subject_Tokens` , `Body_Tokens` ) STORING (`Data`, `Tags`) PARTITION BY `UserId`, INTERLEAVE IN `t_searchIndexes_Users` OPTIONS (sort_order_sharding=TRUE)"));
         });
   }
 
